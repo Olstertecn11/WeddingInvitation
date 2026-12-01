@@ -973,7 +973,7 @@ export default function WeddingInvitation({ initialCode = "" }) {
                 number: "06",
                 title: "Invitación personal",
                 text: `Confirma únicamente ${greetingFor(invitation)}  en este enlace y avísanos con tiempo sobre cualquier restricción alimentaria. `,
-                note: "Fecha límite: 1 de noviembre.",
+                note: "Fecha límite: 5 de diciembre.",
               },
             ].map((item) => (
               <article className="guest-guide-card" key={item.number}>
@@ -1039,7 +1039,7 @@ export default function WeddingInvitation({ initialCode = "" }) {
           <p className="eyebrow">R. S. V. P.</p>
           <h2>Confirma tu asistencia</h2>
           <p>
-            Por favor responde antes del <strong>1 de noviembre de 2026</strong>
+            Por favor responde a más tardar el <strong>sábado 5 de diciembre de 2026</strong>
             .
           </p>
           <RsvpForm invitationCode={invitationCode} invitation={invitation} />
