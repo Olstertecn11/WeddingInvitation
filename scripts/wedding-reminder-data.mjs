@@ -23,7 +23,12 @@ export async function getWeddingReminderRecords(connection, invitationCode = nul
             i.id AS invitation_id, i.code AS invitation_code,
             i.display_name, i.link_mode,
             ig.id AS guest_id, ig.code AS guest_code, ig.full_name,
-            COALESCE(rgr.attendance_status, ig.attendance_status, 'pending') AS attendance_status
+            CASE
+              WHEN rgr.attendance_status IS NOT NULL
+                   AND rgr.attendance_status <> 'pending'
+                THEN rgr.attendance_status
+              ELSE COALESCE(ig.attendance_status, 'pending')
+            END AS attendance_status
      FROM rsvps r
      INNER JOIN invitations i ON i.id = r.invitation_id
      INNER JOIN invitation_guests ig ON ig.invitation_id = i.id
@@ -41,6 +46,7 @@ export async function getWeddingReminderRecords(connection, invitationCode = nul
     let record = byRsvp.get(Number(row.rsvp_id));
     if (!record) {
       record = {
+        rsvpId: row.rsvp_id,
         contactName: row.contact_name,
         contactEmail: row.contact_email,
         invitation: {

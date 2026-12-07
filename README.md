@@ -131,8 +131,21 @@ El envío a invitados se ejecuta explícitamente con:
 pnpm email:wedding:send -- --send
 ```
 
+El envío manual y el botón del panel comparten el mismo registro por RSVP. El
+modo de vista previa solo muestra correos pendientes; los que ya figuran como
+enviados se omiten en las siguientes ejecuciones. Los fallidos se pueden
+reintentar desde el panel o el comando.
+
 Configura `NEXT_PUBLIC_SITE_URL` con el dominio público de la invitación y las
 variables SMTP de arriba antes de enviar.
+
+Desde `/admin`, el bloque **Recordatorio de la boda** permite revisar a quiénes
+se enviará antes de confirmar. Se envía un mensaje por RSVP/contacto, incluyendo
+los nombres confirmados y sus QR. Cada entrega queda registrada: los siguientes
+envíos omiten los RSVP ya enviados, incorporan confirmaciones nuevas y permiten
+reintentar entregas fallidas. Los asistentes confirmados sin correo se muestran
+para seguimiento y no reciben correo hasta que tengan uno registrado. Ejecuta
+`npm run db:migrate` para crear la tabla de entregas antes de usar el botón.
 
 ## Estilos
 

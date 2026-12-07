@@ -2,35 +2,57 @@ import {
   createDatabaseConnection,
   getWeddingReminderRecords,
 } from "./wedding-reminder-data.mjs";
-import { sendWeddingReminder } from "../lib/wedding-reminder-email.js";
+import {
+  getWeddingReminderOverview,
+  sendWeddingReminderOnce,
+} from "../lib/wedding-reminder-delivery.js";
 
 const shouldSend = process.argv.includes("--send");
 const connection = await createDatabaseConnection();
 try {
   const records = await getWeddingReminderRecords(connection);
-  const recipients = records.map((record) => ({
-    email: record.contactEmail,
-    invitation: record.invitation.displayName,
-    confirmedGuests: record.guests
-      .filter((guest) => guest.attendanceStatus === "attending")
-      .map((guest) => guest.fullName),
-  }));
+  const overview = await getWeddingReminderOverview(connection);
 
   if (!shouldSend) {
-    console.log(JSON.stringify({ mode: "preview", total: recipients.length, recipients }, null, 2));
+    console.log(JSON.stringify({
+      mode: "preview",
+      pending: overview.eligibleCount,
+      alreadySent: overview.alreadySent,
+      inProgress: overview.inProgress,
+      confirmedWithoutEmail: overview.confirmedWithoutEmail,
+      invalidEmail: overview.invalidEmail,
+      recipients: overview.eligible.map(({ email, invitation, contactName, guests, previousAttemptFailed }) => ({
+        email,
+        invitation,
+        contactName,
+        confirmedGuests: guests,
+        previousAttemptFailed,
+      })),
+    }, null, 2));
     console.log("Para enviar estos recordatorios, ejecuta: pnpm email:wedding:send -- --send");
   } else {
     const results = [];
-    for (const record of records) {
-      try {
-        const result = await sendWeddingReminder(record);
-        results.push({ to: record.contactEmail, ok: true, messageId: result.messageId });
-      } catch (error) {
-        results.push({ to: record.contactEmail, ok: false, error: error?.message || String(error) });
-      }
+    for (const recipient of overview.eligible) {
+      const record = records.find((item) => Number(item.rsvpId) === recipient.rsvpId);
+      if (!record) continue;
+      const result = await sendWeddingReminderOnce(connection, record);
+      results.push({
+        to: recipient.email,
+        invitation: recipient.invitation,
+        status: result.status,
+        messageId: result.messageId || undefined,
+        error: result.status === "failed" ? result.message : undefined,
+      });
     }
-    console.log(JSON.stringify({ mode: "send", total: results.length, results }, null, 2));
-    if (results.some((result) => !result.ok)) process.exitCode = 1;
+    console.log(JSON.stringify({
+      mode: "send",
+      attempted: results.length,
+      sent: results.filter((result) => result.status === "sent").length,
+      skipped: results.filter((result) => ["already_sent", "in_progress", "ineligible"].includes(result.status)).length,
+      failed: results.filter((result) => result.status === "failed").length,
+      results,
+    }, null, 2));
+    if (results.some((result) => result.status === "failed")) process.exitCode = 1;
   }
 } finally {
   await connection.end();

@@ -2339,6 +2339,33 @@ footer small {
 .admin-checkin-link>b { margin-left: auto; }
 .admin-checkin-icon { align-items: center; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; display: flex; height: 2.4rem; justify-content: center; width: 2.4rem; }
 
+.admin-reminder-wrap { margin: 0 auto; max-width: 1450px; padding: 1.2rem clamp(1.2rem,5vw,5rem) 0; }
+.admin-reminder-card { background: #f8f1e8; border: 1px solid rgba(63,55,50,.1); box-shadow: 0 16px 45px rgba(67,51,41,.07); padding: clamp(1.3rem,3vw,2.2rem); }
+.admin-reminder-heading { align-items: flex-start; display: flex; gap: 1rem; justify-content: space-between; }
+.admin-reminder-heading h2 { color: #332e2a; font-family: var(--serif); font-size: clamp(1.8rem,3vw,2.6rem); font-weight: 400; margin: .2rem 0 .4rem; }
+.admin-reminder-heading p:last-child { color: #746a63; font-size: .78rem; line-height: 1.6; margin: 0; max-width: 620px; }
+.admin-reminder-refresh,.admin-reminder-review-heading button { background: transparent; border: 1px solid rgba(63,55,50,.2); color: #51473f; cursor: pointer; font-size: .64rem; letter-spacing: .08em; padding: .65rem .85rem; text-transform: uppercase; }
+.admin-reminder-refresh:disabled { cursor: wait; opacity: .6; }
+.admin-reminder-stats { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.3rem 0; }
+.admin-reminder-stats>div { background: #fffaf3; border-left: 3px solid #9b8d55; display: grid; gap: .2rem; min-width: 145px; padding: .75rem .9rem; }
+.admin-reminder-stats strong { color: #3f493d; font-family: var(--serif); font-size: 1.8rem; font-weight: 400; }
+.admin-reminder-stats span { color: #746a63; font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; }
+.admin-reminder-primary { background: #3f493d; border: 0; color: white; cursor: pointer; font-size: .68rem; letter-spacing: .1em; padding: .9rem 1.1rem; text-transform: uppercase; }
+.admin-reminder-primary:disabled { cursor: not-allowed; opacity: .5; }
+.admin-reminder-review { border-top: 1px solid rgba(63,55,50,.15); margin-top: 1.2rem; padding-top: 1rem; }
+.admin-reminder-review-heading { align-items: center; color: #51473f; display: flex; font-size: .84rem; justify-content: space-between; margin-bottom: .7rem; }
+.admin-reminder-recipient-list { background: #fffaf3; border: 1px solid rgba(63,55,50,.1); max-height: 280px; overflow: auto; }
+.admin-reminder-recipient { align-items: center; border-bottom: 1px solid rgba(63,55,50,.08); display: flex; gap: 1rem; justify-content: space-between; padding: .7rem .85rem; }
+.admin-reminder-recipient:last-child { border-bottom: 0; }
+.admin-reminder-recipient>div { display: grid; gap: .15rem; min-width: 0; }
+.admin-reminder-recipient strong { color: #3f3732; font-size: .76rem; }
+.admin-reminder-recipient small,.admin-reminder-recipient>span { color: #746a63; font-size: .68rem; overflow-wrap: anywhere; }
+.admin-reminder-sent-section { margin: -.35rem 0 1rem; }
+.admin-reminder-sent-toggle { background: none; border: 0; color: #526149; cursor: pointer; font-size: .72rem; padding: .35rem 0; text-decoration: underline; text-underline-offset: 3px; }
+.admin-reminder-sent-section .admin-reminder-recipient-list { margin: .35rem 0 .7rem; }
+.admin-reminder-note,.admin-reminder-message,.admin-reminder-progress { color: #685a50; font-size: .75rem; line-height: 1.6; margin: .8rem 0; }
+.admin-reminder-note { background: #f5ead8; padding: .7rem .85rem; }
+
 /* Door check-in */
 .door-page { background: #f1ebe3; color: #332e2a; min-height: 100svh; }
 .door-header { align-items: center; background: rgba(255,250,243,.9); border-bottom: 1px solid rgba(63,55,50,.12); display: flex; justify-content: space-between; padding: 1rem max(5vw, calc((100vw - 1280px) / 2)); }
@@ -2969,6 +2996,7 @@ footer small {
 
   .door-grid { grid-template-columns: 1fr; }
   .door-attendance-card { min-height: 0; }
+  .admin-reminder-wrap { padding: 1.2rem 1.2rem 0; }
 
   .story-section,
   .admin-grid {
@@ -3028,6 +3056,8 @@ footer small {
 }
 
 @media (max-width: 620px) {
+  .admin-reminder-heading { flex-direction: column; }
+  .admin-reminder-recipient { align-items: flex-start; flex-direction: column; gap: .35rem; }
   .admin-stat-grid {
     grid-template-columns: 1fr;
   }

@@ -187,6 +187,148 @@ function AdminDashboard({ stats, onOpenResponses }) {
   );
 }
 
+function WeddingReminderPanel() {
+  const [overview, setOverview] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [showSent, setShowSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [progress, setProgress] = useState(null);
+  const [message, setMessage] = useState("");
+
+  const loadOverview = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/admin/wedding-reminders", { cache: "no-store" });
+      if (response.status === 401) {
+        window.location.assign("/admin");
+        return;
+      }
+      const data = await response.json();
+      if (response.ok) setOverview(data);
+      else setMessage(data.message || "No pudimos consultar los recordatorios.");
+    } catch {
+      setMessage("No pudimos conectar con el servicio de correo.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadOverview();
+  }, [loadOverview]);
+
+  async function sendReminders() {
+    if (!overview?.eligible?.length || sending) return;
+    setSending(true);
+    setMessage("");
+    const totals = { sent: 0, failed: 0, skipped: 0 };
+    const recipients = overview.eligible;
+
+    for (let index = 0; index < recipients.length; index += 1) {
+      try {
+        const response = await fetch("/api/admin/wedding-reminders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rsvpId: recipients[index].rsvpId }),
+        });
+        if (response.status === 401) {
+          window.location.assign("/admin");
+          return;
+        }
+        const data = await response.json();
+        if (data.status === "sent") totals.sent += 1;
+        else if (["already_sent", "in_progress", "ineligible"].includes(data.status)) totals.skipped += 1;
+        else totals.failed += 1;
+      } catch {
+        totals.failed += 1;
+      }
+      setProgress({ current: index + 1, total: recipients.length, ...totals });
+    }
+
+    setMessage(`Envío finalizado: ${totals.sent} enviados, ${totals.failed} fallidos y ${totals.skipped} omitidos.`);
+    setSending(false);
+    setExpanded(false);
+    await loadOverview();
+  }
+
+  return (
+    <section className="admin-reminder-wrap">
+      <div className="admin-reminder-card">
+        <div className="admin-reminder-heading">
+          <div>
+            <p className="admin-kicker">Correo a invitados</p>
+            <h2>Recordatorio de la boda</h2>
+            <p>Se envía una vez por RSVP a quienes confirmaron asistencia y tienen correo registrado.</p>
+          </div>
+          <button type="button" className="admin-reminder-refresh" onClick={loadOverview} disabled={loading || sending}>
+            {loading ? "Actualizando…" : "Actualizar"}
+          </button>
+        </div>
+
+        <div className="admin-reminder-stats">
+          <div><strong>{overview?.eligibleCount ?? "—"}</strong><span>Listos para enviar</span></div>
+          <div><strong>{overview?.alreadySent ?? "—"}</strong><span>Ya enviados</span></div>
+          <div><strong>{overview?.confirmedWithoutEmail ?? "—"}</strong><span>Confirmados sin correo</span></div>
+          {(overview?.inProgress > 0 || overview?.invalidEmail > 0) && (
+            <div><strong>{toNumber(overview?.inProgress) + toNumber(overview?.invalidEmail)}</strong><span>En proceso o correo inválido</span></div>
+          )}
+        </div>
+
+        {overview?.alreadySent > 0 && (
+          <div className="admin-reminder-sent-section">
+            <button type="button" className="admin-reminder-sent-toggle" onClick={() => setShowSent((value) => !value)}>
+              {showSent ? "Ocultar" : "Ver"} los {overview.alreadySent} recordatorios ya enviados
+            </button>
+            {showSent && <div className="admin-reminder-recipient-list">
+              {overview.alreadySentRecipients?.map((recipient) => (
+                <div className="admin-reminder-recipient" key={recipient.rsvpId}>
+                  <div><strong>{recipient.invitation}</strong><small>{recipient.guests.join(", ")}</small></div>
+                  <span>{recipient.email} · Enviado {recipient.sentAt ? new Date(recipient.sentAt).toLocaleString("es-GT") : ""}</span>
+                </div>
+              ))}
+            </div>}
+          </div>
+        )}
+
+        {message && <p className="admin-reminder-message" role="status">{message}</p>}
+        {progress && sending && (
+          <p className="admin-reminder-progress" role="status">
+            Procesando {progress.current} de {progress.total} · {progress.sent} enviados · {progress.failed} fallidos
+          </p>
+        )}
+
+        {!expanded ? (
+          <button type="button" className="admin-reminder-primary" disabled={loading || sending || !overview?.eligibleCount} onClick={() => setExpanded(true)}>
+            {loading ? "Cargando destinatarios…" : "Revisar destinatarios"}
+          </button>
+        ) : (
+          <div className="admin-reminder-review">
+            <div className="admin-reminder-review-heading">
+              <strong>Se enviará a {overview?.eligibleCount || 0} contactos</strong>
+              <button type="button" onClick={() => setExpanded(false)} disabled={sending}>Cerrar</button>
+            </div>
+            <div className="admin-reminder-recipient-list">
+              {overview?.eligible?.map((recipient) => (
+                <div className="admin-reminder-recipient" key={recipient.rsvpId}>
+                  <div><strong>{recipient.invitation}</strong><small>{recipient.guests.join(", ")}</small></div>
+                  <span>{recipient.email}{recipient.previousAttemptFailed ? " · reintento" : ""}</span>
+                </div>
+              ))}
+            </div>
+            {overview?.confirmedWithoutEmail > 0 && (
+              <p className="admin-reminder-note">Hay {overview.confirmedWithoutEmail} personas confirmadas sin correo registrado; se omitirán hasta agregar un correo.</p>
+            )}
+            <button type="button" className="admin-reminder-primary" disabled={sending || !overview?.eligibleCount} onClick={sendReminders}>
+              {sending ? "Enviando…" : `Enviar a ${overview?.eligibleCount || 0} contactos`}
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function AdminResponsesPage({ initialFilter, onBack }) {
   const [sideFilter, setSideFilter] = useState("all");
   const [attendanceFilter, setAttendanceFilter] = useState("all");
@@ -1078,6 +1220,7 @@ export default function AdminPanel({ initialAuthenticated }) {
       </section>
 
       <AdminDashboard stats={stats} onOpenResponses={setResponsesFilter} />
+      <WeddingReminderPanel />
 
       {responsesFilter ? (
         <AdminResponsesPage

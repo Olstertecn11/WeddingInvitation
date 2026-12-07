@@ -90,6 +90,24 @@ CREATE TABLE rsvp_guest_responses (
     ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE wedding_reminder_deliveries (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  rsvp_id BIGINT UNSIGNED NOT NULL,
+  recipient_email VARCHAR(190) NOT NULL,
+  status ENUM('sending', 'sent', 'failed') NOT NULL DEFAULT 'sending',
+  attempt_count SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  message_id VARCHAR(255) NULL,
+  last_error VARCHAR(1000) NULL,
+  sent_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_wedding_reminder_rsvp (rsvp_id),
+  KEY idx_wedding_reminder_status_updated (status, updated_at),
+  CONSTRAINT fk_wedding_reminder_rsvp
+    FOREIGN KEY (rsvp_id) REFERENCES rsvps(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE admin_users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   email VARCHAR(190) NOT NULL,
