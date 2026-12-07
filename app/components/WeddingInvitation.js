@@ -1013,12 +1013,11 @@ export default function WeddingInvitation({ initialCode = "" }) {
               <p className="script">Lluvia de sobres</p>
               <p>
                 Su presencia es nuestro mayor regalo y nos llena de alegría
-                compartir este día tan especial con ustedes. Con mucho cariño,
-                les contamos que no recibiremos regalos físicos. Si desean tener
-                un detalle con nosotros, agradeceremos que sea únicamente en
-                efectivo, mediante la tradicional lluvia de sobres. Para ello,
-                tendremos un buzón especial a su disposición durante la
-                celebración.
+                compartir este día tan especial con ustedes. No recibiremos
+                regalos físicos; si desean tener un detalle con nosotros,
+                agradeceremos su aporte en efectivo, ya sea en un sobre durante
+                la celebración o mediante transferencia. Tendremos un buzón
+                especial para los sobres.
               </p>
             </article>
             <article>

@@ -9,12 +9,15 @@
     "lint": "eslint .",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
-    "test:smoke": "node --env-file=.env.local scripts/smoke-test.mjs"
+    "test:smoke": "node --env-file=.env.local scripts/smoke-test.mjs",
+    "email:wedding:test": "node --env-file=.env.local scripts/test-wedding-reminder.mjs",
+    "email:wedding:send": "node --env-file=.env.local scripts/send-wedding-reminders.mjs"
   },
   "dependencies": {
     "mysql2": "^3.14.1",
     "next": "^15.3.3",
     "nodemailer": "^9.0.5",
+    "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

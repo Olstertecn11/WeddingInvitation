@@ -25,6 +25,8 @@ const defaultStats = {
   groomAttendingGuests: 0,
   pendingGuests: 0,
   declinedGuests: 0,
+  checkedInGuests: 0,
+  checkInExpected: 0,
 };
 
 const attendanceLabel = {
@@ -147,6 +149,12 @@ function AdminDashboard({ stats, onOpenResponses }) {
           <span><i className="declined" />No asistirán: {declinedGuests}</span>
         </div>
       </div>
+
+      <a className="admin-checkin-link" href="/puerta">
+        <span className="admin-checkin-icon">✓</span>
+        <span><strong>Control de acceso</strong><small>{toNumber(normalizedStats.checkedInGuests)} de {toNumber(normalizedStats.checkInExpected)} confirmados ya ingresaron · abrir panel de puerta</small></span>
+        <b>↗</b>
+      </a>
 
       <div className="admin-owner-panel">
         <div className="admin-rsvp-heading">
@@ -357,6 +365,10 @@ function Login({ onSuccess }) {
     setLoading(false);
     if (!response.ok) {
       setMessage(result.message);
+      return;
+    }
+    if (new URLSearchParams(window.location.search).get("next") === "/puerta") {
+      window.location.assign("/puerta");
       return;
     }
     onSuccess();

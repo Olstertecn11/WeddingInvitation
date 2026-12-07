@@ -500,6 +500,12 @@ try {
     );
   }
 
+  await addColumn(
+    "invitation_guests",
+    "checked_in_at",
+    "checked_in_at DATETIME NULL AFTER attendance_status",
+  );
+
   const [versionRows] = await connection.query(
     "SELECT VERSION() AS version, DATABASE() AS databaseName",
   );

@@ -150,6 +150,22 @@ export async function GET(request) {
     );
 
     const stats = calculateStats(statsInvitations, statsGuests, statsResponses);
+    const [checkInRows] = await getPool().execute(
+      `SELECT COUNT(*) AS expected,
+              SUM(ig.checked_in_at IS NOT NULL) AS checkedIn
+       FROM invitation_guests ig
+       INNER JOIN invitations i ON i.id = ig.invitation_id
+       WHERE i.status = 'active'
+         AND (ig.attendance_status = 'attending' OR EXISTS (
+           SELECT 1 FROM rsvp_guest_responses rgr
+           INNER JOIN rsvps r ON r.id = rgr.rsvp_id
+           WHERE rgr.invitation_guest_id = ig.id
+             AND r.invitation_id = ig.invitation_id
+             AND rgr.attendance_status = 'attending'
+         ))`,
+    );
+    stats.checkedInGuests = Number(checkInRows[0]?.checkedIn || 0);
+    stats.checkInExpected = Number(checkInRows[0]?.expected || 0);
 
     if (!invitations.length) {
       return NextResponse.json({ invitations: [], stats });

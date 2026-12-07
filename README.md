@@ -66,6 +66,20 @@ de Vercel después de crear el usuario. La sesión administrativa utiliza un JWT
 en cookie `httpOnly`, se valida contra `admin_sessions`, se revoca al cerrar
 sesión y expira después de 12 horas.
 
+## Control de acceso
+
+El equipo de puerta usa `https://tu-dominio.com/puerta` desde un teléfono con
+cámara. Inicia sesión con una cuenta administrativa para abrir el escáner; el
+enlace también está disponible desde el panel `/admin`. La cámara requiere que
+el sitio se sirva por HTTPS (o desde `localhost`). Si el navegador no ofrece
+escaneo QR, el código o enlace se puede pegar manualmente.
+
+El QR personal registra la entrada de una persona una sola vez. Un QR grupal
+registra a todos los integrantes con asistencia confirmada que todavía no hayan
+entrado. El panel muestra el porcentaje de asistencia y la lista de personas que
+ya ingresaron. Antes de usarlo, aplica la columna de registro ejecutando
+`npm run db:migrate`.
+
 ## Correos de confirmación
 
 Al guardar un RSVP, la aplicación puede enviar un correo de confirmación al
@@ -84,6 +98,41 @@ MAIL_FROM="Oliver & Analucía <invitaciones@example.com>"
 Si el invitado es dama o caballero de boda, el correo incluye la reunión por
 Google Meet y el grupo de WhatsApp correspondiente. Si no tiene rol especial,
 incluye únicamente la información general de la boda.
+
+## Recordatorio de boda y códigos QR
+
+El recordatorio usa la paleta y el estilo editorial de la invitación web. Incluye
+fecha, horario, recomendación de llegada, mapa, vestimenta formal de día y un
+aviso destacado de que los regalos son únicamente en efectivo mediante lluvia
+de sobres. Cada QR abre el enlace personal del invitado; las invitaciones
+familiares configuradas con un solo enlace reciben un QR familiar.
+
+Para enviarte una prueba, pasa un correo de prueba. El comando usa el primer
+RSVP activo que tenga al menos una persona confirmada como asistente. Si quieres
+probar una invitación específica, agrega su código al final:
+
+```bash
+pnpm email:wedding:test -- correo-de-prueba@example.com
+pnpm email:wedding:test -- correo-de-prueba@example.com CODIGO_INVITACION
+```
+
+El comando envía solo a la dirección indicada, y conserva los nombres y los QR
+del RSVP seleccionado. El código es la parte final del enlace individual o
+familiar, por ejemplo `https://tu-dominio.com/CODIGO`. Primero puedes revisar
+quiénes recibirán el recordatorio real con:
+
+```bash
+pnpm email:wedding:send
+```
+
+El envío a invitados se ejecuta explícitamente con:
+
+```bash
+pnpm email:wedding:send -- --send
+```
+
+Configura `NEXT_PUBLIC_SITE_URL` con el dominio público de la invitación y las
+variables SMTP de arriba antes de enviar.
 
 ## Estilos
 
