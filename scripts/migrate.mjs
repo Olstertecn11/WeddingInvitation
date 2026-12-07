@@ -529,6 +529,45 @@ try {
     console.log("Created wedding_reminder_deliveries");
   }
 
+  if (!(await tableExists("door_users"))) {
+    await connection.query(`
+      CREATE TABLE door_users (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        username VARCHAR(100) NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        last_login_at DATETIME NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NULL,
+        PRIMARY KEY (id),
+        UNIQUE KEY uq_door_users_username (username),
+        KEY idx_door_users_active (is_active)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    console.log("Created door_users");
+  }
+
+  if (!(await tableExists("door_sessions"))) {
+    await connection.query(`
+      CREATE TABLE door_sessions (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        door_user_id BIGINT UNSIGNED NOT NULL,
+        token_hash CHAR(64) NOT NULL,
+        user_agent VARCHAR(500) NULL,
+        expires_at DATETIME NOT NULL,
+        revoked_at DATETIME NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uq_door_sessions_token_hash (token_hash),
+        KEY idx_door_sessions_user (door_user_id),
+        KEY idx_door_sessions_expiration (expires_at, revoked_at),
+        CONSTRAINT fk_door_sessions_user
+          FOREIGN KEY (door_user_id) REFERENCES door_users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    console.log("Created door_sessions");
+  }
+
   const [versionRows] = await connection.query(
     "SELECT VERSION() AS version, DATABASE() AS databaseName",
   );

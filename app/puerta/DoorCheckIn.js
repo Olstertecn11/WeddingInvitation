@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export default function DoorCheckIn() {
+export default function DoorCheckIn({ adminSession = false }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const busyRef = useRef(false);
@@ -18,7 +18,7 @@ export default function DoorCheckIn() {
   const loadAttendance = useCallback(async () => {
     const response = await fetch("/api/admin/check-in", { cache: "no-store" });
     if (response.status === 401) {
-      window.location.assign("/admin");
+      window.location.assign("/puerta");
       return;
     }
     if (response.ok) setAttendance(await response.json());
@@ -116,10 +116,17 @@ export default function DoorCheckIn() {
     ? Math.round((attendance.checkedIn / attendance.expected) * 100)
     : 0;
 
+  async function logout() {
+    await fetch("/api/door/logout", { method: "POST" });
+    window.location.assign("/puerta");
+  }
+
   return (
     <main className="door-page">
       <header className="door-header">
-        <Link href="/admin" className="door-back">← Administración</Link>
+        {adminSession
+          ? <Link href="/admin" className="door-back">← Administración</Link>
+          : <button type="button" className="door-back door-logout" onClick={logout}>Cerrar sesión</button>}
         <span>Oliver &amp; Analucía <i>·</i> 13.12.2026</span>
       </header>
       <div className="door-content">

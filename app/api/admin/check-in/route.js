@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import { requestIsAdmin } from "@/lib/admin-auth";
+import { requestIsDoor } from "@/lib/door-auth";
 import { cleanText } from "@/lib/invitations";
 import { getPool } from "@/lib/db";
 
 export const runtime = "nodejs";
 
 function unauthorized() {
-  return NextResponse.json({ message: "Inicia sesión para usar el control de acceso." }, { status: 401 });
+  return NextResponse.json({ message: "Inicia sesión con una cuenta autorizada para puerta." }, { status: 401 });
+}
+
+async function requestCanAccessDoor(request) {
+  return (await requestIsDoor(request)) || (await requestIsAdmin(request));
 }
 
 const attendingSql = `(
@@ -20,7 +25,7 @@ const attendingSql = `(
 )`;
 
 export async function GET(request) {
-  if (!(await requestIsAdmin(request))) return unauthorized();
+  if (!(await requestCanAccessDoor(request))) return unauthorized();
   try {
     const [totals] = await getPool().execute(
       `SELECT COUNT(*) AS expected,
@@ -50,7 +55,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  if (!(await requestIsAdmin(request))) return unauthorized();
+  if (!(await requestCanAccessDoor(request))) return unauthorized();
   let payload;
   try {
     payload = await request.json();

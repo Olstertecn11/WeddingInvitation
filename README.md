@@ -69,8 +69,9 @@ sesión y expira después de 12 horas.
 ## Control de acceso
 
 El equipo de puerta usa `https://tu-dominio.com/puerta` desde un teléfono con
-cámara. Inicia sesión con una cuenta administrativa para abrir el escáner; el
-enlace también está disponible desde el panel `/admin`. La cámara requiere que
+cámara. Inicia sesión con la cuenta específica de puerta; su sesión solo abre
+el escáner y el registro de entradas, sin acceso al directorio `/admin`. Las
+cuentas administrativas también pueden usar el módulo. La cámara requiere que
 el sitio se sirva por HTTPS (o desde `localhost`). Si el navegador no ofrece
 escaneo QR, el código o enlace se puede pegar manualmente.
 
@@ -79,6 +80,11 @@ registra a todos los integrantes con asistencia confirmada que todavía no hayan
 entrado. El panel muestra el porcentaje de asistencia y la lista de personas que
 ya ingresaron. Antes de usarlo, aplica la columna de registro ejecutando
 `npm run db:migrate`.
+
+Para crear o actualizar la cuenta de puerta, configura temporalmente
+`DOOR_USERNAME` y `DOOR_PASSWORD` en el entorno y ejecuta `npm run door:create`.
+La contraseña se guarda como hash scrypt; la sesión de puerta expira a las 12
+horas y se revoca al cerrar sesión.
 
 ## Correos de confirmación
 

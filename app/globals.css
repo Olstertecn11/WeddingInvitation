@@ -2427,6 +2427,13 @@ footer small {
 .door-login-card { margin: 12vh auto; max-width: 480px; padding: clamp(2rem,6vw,4rem); }
 .door-login-card h1 { font-size: 2.5rem; margin: 1rem 0; }
 .door-login-card>a { background: #3f493d; color: white; display: inline-block; font-size: .7rem; margin-top: 1rem; padding: .9rem 1rem; text-decoration: none; }
+.door-login-form { display: grid; gap: 1rem; margin-top: 1.4rem; }
+.door-login-form label { color: #685a50; display: grid; font-size: .67rem; gap: .35rem; letter-spacing: .08em; text-transform: uppercase; }
+.door-login-form input { background: white; border: 1px solid rgba(63,55,50,.18); color: #332e2a; padding: .85rem .9rem; width: 100%; }
+.door-login-form button { background: #3f493d; border: 0; color: white; cursor: pointer; font-size: .68rem; letter-spacing: .1em; padding: .95rem; text-transform: uppercase; }
+.door-login-form button:disabled { cursor: wait; opacity: .6; }
+.door-login-error { color: #913f35; font-size: .76rem; margin: 0; }
+.door-logout { background: none; border: 0; cursor: pointer; padding: .5rem 0; }
 @keyframes doorPulse { 50% { opacity: .4; } }
 @keyframes doorScan { 50% { top: calc(100% - 2px); } }
 
