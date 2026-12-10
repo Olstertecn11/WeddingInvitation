@@ -20,8 +20,9 @@ try {
       : "No encontré ningún RSVP activo con asistencia confirmada.");
   }
   const record = records[0];
-  const result = await sendWeddingReminder(record, testEmail);
+  const result = await sendWeddingReminder(record, testEmail, { test: true });
   console.log(JSON.stringify({
+    mode: "test",
     sent: true,
     to: testEmail,
     invitation: record.invitation.displayName,

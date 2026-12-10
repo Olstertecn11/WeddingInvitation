@@ -108,9 +108,9 @@ incluye únicamente la información general de la boda.
 ## Recordatorio de boda y códigos QR
 
 El recordatorio usa la paleta y el estilo editorial de la invitación web. Incluye
-fecha, horario, recomendación de llegada, mapa, vestimenta formal de día y un
-aviso destacado de que los regalos son únicamente en efectivo mediante lluvia
-de sobres. Cada QR abre el enlace personal del invitado; las invitaciones
+fecha, horario, recomendación de llegada, mapa, vestimenta formal de día,
+indicaciones de parqueo y opciones de regalo por sobre o transferencia.
+Cada QR abre el enlace personal del invitado; las invitaciones
 familiares configuradas con un solo enlace reciben un QR familiar.
 
 Para enviarte una prueba, pasa un correo de prueba. El comando usa el primer
@@ -122,8 +122,10 @@ pnpm email:wedding:test -- correo-de-prueba@example.com
 pnpm email:wedding:test -- correo-de-prueba@example.com CODIGO_INVITACION
 ```
 
-El comando envía solo a la dirección indicada, y conserva los nombres y los QR
-del RSVP seleccionado. El código es la parte final del enlace individual o
+El comando envía solo a la dirección indicada, marca el asunto con `[PRUEBA]`
+y conserva los nombres y los QR del RSVP seleccionado. El comando solo consulta
+la base de datos y no registra el envío de prueba como aviso.
+El código es la parte final del enlace individual o
 familiar, por ejemplo `https://tu-dominio.com/CODIGO`. Primero puedes revisar
 quiénes recibirán el recordatorio real con:
 
